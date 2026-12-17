@@ -13,12 +13,16 @@ export function mount(root) {
   const days = el('div', { class: 'lbl' });
   const hero = el('div', { class: 'hero' }, days, big, hsub);
   const focus = el('div', { class: 'stack' });
-  root.append(el('div', { class: 'head' }, el('div', {}, title, sub)), body);
+  const av = el('img', { class: 'avatar', alt: 'Foto kita', style: 'display:none' });
+  root.append(el('div', { class: 'head' }, el('a', { class: 'row', href: '#pengaturan', style: 'justify-content:flex-start;gap:14px;text-decoration:none;color:inherit' }, av, el('div', {}, title, sub))), body);
   body.append(hero, el('h2', { text: 'Fokus minggu ini' }), focus, el('div', { class: 'grid2' },
     el('a', { class: 'card tap', href: '#vendor', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Vendor' }), el('div', { class: 'muted', text: 'Catat & nego' })),
     el('a', { class: 'card tap', href: '#tabungan', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Tabungan' }), el('div', { class: 'muted', text: 'Setoran bulan ini' }))));
-  return store.watch(['vendors', 'seserahan', 'tasks', 'plans'], (d, ok) => {
+  return store.watch(['vendors', 'seserahan', 'tasks', 'plans', 'media'], (d, ok) => {
     const s = d.settings, now = new Date();
+    const photo = d.media.find((m) => m.id === 'couple')?.photo;
+    av.style.display = photo ? '' : 'none';
+    if (photo) { av.src = photo; try { localStorage.setItem('wp_photo', photo); } catch {} }
     title.textContent = s.coupleA && s.coupleB ? `${s.coupleA} & ${s.coupleB}` : 'Rencana nikah kita';
     sub.textContent = s.weddingDate ? '' : 'Isi tanggal nikah di Pengaturan';
     if (s.weddingDate) {

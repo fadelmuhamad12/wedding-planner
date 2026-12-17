@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as music from './music.js';
 import { el, icon, skeleton } from './ui.js';
 import * as dashboard from './views/dashboard.js';
 import * as agenda from './views/agenda.js';
@@ -67,10 +68,12 @@ function showLogin() {
       err.textContent = /invalid login/i.test(m) ? 'PIN salah.' : 'Gagal masuk. Cek koneksi lalu coba lagi.';
       return;
     }
-    ready = true; route();
+    ready = true; route(); music.init();
   }
   pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); err.style.display = 'none'; if (pin.value.length === 6) submit(); });
+  let cached = null; try { cached = localStorage.getItem('wp_photo'); } catch {}
   view.replaceChildren(el('div', { class: 'page login' },
+    cached ? el('img', { class: 'avatar big-av', src: cached, alt: '' }) : null,
     el('div', { class: 'hero', style: 'margin-bottom:18px' }, el('div', { class: 'lbl', text: 'Wedding Planner' }), el('div', { class: 'big', text: 'Rencana nikah kita' }), el('div', { class: 'sub', text: 'Masukkan PIN untuk membuka' })),
     el('div', { class: 'card stack' }, pin, err)));
   document.getElementById('tabbar').replaceChildren();
@@ -87,6 +90,7 @@ async function boot() {
   if (status !== 'ok') { view.replaceChildren(el('div', { class: 'page' }, el('h1', { text: 'Belum tersambung' }), el('p', { class: 'muted', style: 'margin-top:10px', text: 'Data tidak bisa dibuka. Cek koneksi lalu muat ulang halaman.' }))); return; }
   ready = true;
   route();
+  music.init();
 }
 addEventListener('hashchange', route);
 boot();
