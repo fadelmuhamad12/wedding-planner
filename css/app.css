@@ -112,3 +112,6 @@ a{color:var(--rose-dark)}
 h1,h2,h3,.big,.money{font-variant-numeric:lining-nums}
 .btn{white-space:nowrap}
 .head{flex-wrap:wrap}
+
+.pin{width:100%;text-align:center;font-size:2rem;letter-spacing:.5em;padding:14px 10px 14px 20px;border:1.5px solid var(--border);border-radius:18px;background:#fff;color:var(--burgundy);font-family:var(--sans)}
+.pin:focus{border-color:var(--rose);outline:none;box-shadow:0 0 0 4px var(--rose-pale)}

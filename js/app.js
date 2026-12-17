@@ -51,26 +51,29 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-function showLogin(msg) {
-  const email = el('input', { type: 'email', autocomplete: 'username', required: true, inputmode: 'email', autocapitalize: 'none' });
-  const pw = el('input', { type: 'password', autocomplete: 'current-password', required: true });
-  const err = el('div', { class: 'alert', style: msg ? '' : 'display:none', text: msg || '' });
-  const btn = el('button', { type: 'submit', class: 'btn', style: 'justify-content:center;width:100%', text: 'Masuk' });
-  const form = el('form', { class: 'form' }, el('label', { class: 'fld' }, 'Email', email), el('label', { class: 'fld' }, 'Kata sandi', pw), err, btn);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    btn.disabled = true; btn.textContent = 'Masuk…';
-    const m = await store.login(email.value.trim(), pw.value);
+function showLogin() {
+  const pin = el('input', { type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '6', autocomplete: 'current-password', 'aria-label': 'PIN', class: 'pin', placeholder: '••••••' });
+  const err = el('div', { class: 'alert', style: 'display:none' });
+  let busy = false;
+  async function submit() {
+    if (busy || pin.value.length < 6) return;
+    busy = true; pin.disabled = true;
+    const m = await store.login(pin.value);
     if (m) {
-      err.style.display = ''; btn.disabled = false; btn.textContent = 'Masuk';
-      err.textContent = /invalid login/i.test(m) ? 'Email atau kata sandi salah.' : 'Gagal masuk. Cek koneksi lalu coba lagi.';
+      busy = false; pin.disabled = false; pin.value = ''; pin.focus();
+      err.style.display = '';
+      err.textContent = /invalid login/i.test(m) ? 'PIN salah.' : 'Gagal masuk. Cek koneksi lalu coba lagi.';
       return;
     }
     ready = true; route();
-  });
-  view.replaceChildren(el('div', { class: 'page login' }, el('div', { class: 'hero', style: 'margin-bottom:18px' }, el('div', { class: 'lbl', text: 'Wedding Planner' }), el('div', { class: 'big', text: 'Rencana nikah kita' }), el('div', { class: 'sub', text: 'Masuk dengan akun berdua' })), el('div', { class: 'card' }, form)));
+  }
+  pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); err.style.display = 'none'; if (pin.value.length === 6) submit(); });
+  view.replaceChildren(el('div', { class: 'page login' },
+    el('div', { class: 'hero', style: 'margin-bottom:18px' }, el('div', { class: 'lbl', text: 'Wedding Planner' }), el('div', { class: 'big', text: 'Rencana nikah kita' }), el('div', { class: 'sub', text: 'Masukkan PIN untuk membuka' })),
+    el('div', { class: 'card stack' }, pin, err)));
   document.getElementById('tabbar').replaceChildren();
   document.getElementById('side').replaceChildren();
+  pin.focus();
 }
 
 async function boot() {

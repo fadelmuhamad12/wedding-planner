@@ -1,6 +1,6 @@
 import { createMockDb } from './mockdb.js';
 import { createSupabaseDb } from './supabasedb.js';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, LOGIN_EMAIL } from './config.js';
 
 let db = null;
 export const state = { canWrite: true, mock: false };
@@ -21,8 +21,8 @@ export async function init() {
   return 'ok';
 }
 
-export async function login(email, password) {
-  const { error } = await sb.auth.signInWithPassword({ email, password });
+export async function login(pin) {
+  const { error } = await sb.auth.signInWithPassword({ email: LOGIN_EMAIL, password: pin });
   if (error) return error.message;
   db = createSupabaseDb(sb);
   return null;
