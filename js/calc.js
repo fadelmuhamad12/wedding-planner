@@ -76,3 +76,20 @@ export function agendaSummary(plans = []) {
   const total = plans.length, done = plans.filter((p) => p.status === 'done').length;
   return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
 }
+
+// Hari ke-N bersama: hari pertama dihitung 1. Tanggal kosong atau di masa depan: null.
+export function togetherDay(start, today = new Date()) {
+  if (!start) return null;
+  const n = -daysUntil(start, today) + 1;
+  return n >= 1 ? n : null;
+}
+
+// Susunan timeline Kisah Kita: momen berurutan tanggal (tanpa tanggal di belakang), lalu node Hari H bila tanggal nikah ada.
+export function buildTimeline(moments, weddingDate, today = new Date()) {
+  const dated = moments.filter((m) => m.date).sort((a, b) => a.date.localeCompare(b.date));
+  const undated = moments.filter((m) => !m.date);
+  const start = dated.find((m) => m.start) || dated[0] || null;
+  const nodes = [...dated, ...undated];
+  if (weddingDate) nodes.push({ kind: 'wedding', date: weddingDate, title: 'Hari H', days: daysUntil(weddingDate, today) });
+  return { nodes, startDate: start ? start.date : null, day: start ? togetherDay(start.date, today) : null };
+}

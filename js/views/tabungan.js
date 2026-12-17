@@ -1,6 +1,6 @@
 import * as store from '../store.js';
 import { rupiah, monthlySaving, savingsBalance } from '../calc.js';
-import { el, head, dialog, empty, countUp, fmtDate, toast } from '../ui.js';
+import { el, head, dialog, empty, countUp, fmtDate, toast, moneyInput, fmtMoney } from '../ui.js';
 
 export function mount(root) {
   const saved = el('div', { class: 'big', text: 'Rp0' });
@@ -8,7 +8,7 @@ export function mount(root) {
   const fill = el('i');
   const hero = el('div', { class: 'hero' }, el('div', { class: 'lbl', text: 'Tabungan terkumpul' }), saved, sub, el('div', { class: 'bar' }, fill));
   const advice = el('div', { class: 'card', style: 'margin-top:14px' });
-  const tIn = el('input', { type: 'text', inputmode: 'numeric', disabled: !store.state.canWrite });
+  const tIn = moneyInput(el('input', { type: 'text', inputmode: 'numeric', disabled: !store.state.canWrite }));
   const dIn = el('input', { type: 'date', disabled: !store.state.canWrite });
   const sv = (key, conv) => async (e) => { try { await store.saveSettings({ [key]: conv(e.target.value) }); toast('Tersimpan'); } catch { toast('Gagal menyimpan'); } };
   tIn.addEventListener('change', sv('saveTarget', (v) => Number(v.replace(/[^\d]/g, '')) || 0));
@@ -23,7 +23,7 @@ export function mount(root) {
     dialog({ title: s.id ? 'Ubah catatan tabungan' : s.type === 'out' ? 'Catat penarikan' : 'Catat setoran', values: { type: 'in', by: 'A', date: new Date().toISOString().slice(0, 10), ...s },
       fields: [
         { key: 'type', label: 'Jenis', type: 'select', options: [['in', 'Setoran (menambah)'], ['out', 'Penarikan (mengurangi)']] },
-        { key: 'amount', label: 'Jumlah (Rp)', type: 'number', required: true },
+        { key: 'amount', label: 'Jumlah (Rp)', type: 'number', money: true, required: true },
         { key: 'note', label: 'Catatan / alasan', type: 'textarea', placeholder: 'mis. Gajian bulan ini, atau DP katering' },
         { key: 'by', label: 'Oleh', type: 'select', options: [['A', names[0]], ['B', names[1]]] },
         { key: 'date', label: 'Tanggal', type: 'date' }],
@@ -44,13 +44,13 @@ export function mount(root) {
     if (!target) advice.replaceChildren(el('p', { class: 'muted', text: 'Pasang target dan tanggal, nanti kami hitungkan harus nabung berapa per bulan.' }));
     else if (total >= target) advice.replaceChildren(el('div', { class: 'alert ok', text: 'Target tabungan tercapai 🎉' }));
     else advice.replaceChildren(el('div', { class: 'muted', text: 'Saran nabung per bulan' }), el('div', { class: 'money', style: 'font-size:1.6rem', text: rupiah(monthlySaving(target, total, s.saveDate)) }), el('div', { class: 'muted', text: `Kurang ${rupiah(target - total)}` }));
-    if (document.activeElement !== tIn) tIn.value = target ? String(target) : '';
+    if (document.activeElement !== tIn) tIn.value = fmtMoney(target);
     if (document.activeElement !== dIn) dIn.value = s.saveDate || '';
     list.replaceChildren(...(items.length ? items.map((x) => {
       const out = x.type === 'out';
       return el('div', { class: 'card tap row', onclick: () => openForm(x) },
         el('div', { style: 'min-width:0' }, el('strong', { text: names[x.by === 'B' ? 1 : 0] }), el('div', { class: 'muted', text: fmtDate(x.date) }), x.note ? el('div', { class: 'muted', style: 'margin-top:4px;overflow-wrap:anywhere', text: x.note }) : null),
         el('span', { class: 'money', style: out ? 'color:var(--danger)' : '', text: (out ? '− ' : '+ ') + rupiah(x.amount) }));
-    }) : [empty('🐷', 'Belum ada catatan', 'Catat setoran, atau penarikan beserta alasannya.')]));
+    }) : [empty('💰', 'Belum ada catatan', 'Catat setoran, atau penarikan beserta alasannya.')]));
   }, { settings: true });
 }

@@ -12,6 +12,7 @@ import * as tabungan from './views/tabungan.js';
 import * as checklist from './views/checklist.js';
 import * as tamu from './views/tamu.js';
 import * as rundown from './views/rundown.js';
+import * as story from './views/story.js';
 import * as pengaturan from './views/pengaturan.js';
 
 export const NAV = [
@@ -24,6 +25,7 @@ export const NAV = [
   { id: 'checklist', label: 'Checklist', icon: 'list', mod: checklist },
   { id: 'tamu', label: 'Tamu & RSVP', icon: 'users', mod: tamu },
   { id: 'rundown', label: 'Rundown', icon: 'clock', mod: rundown },
+  { id: 'story', label: 'Our story', icon: 'save', mod: story },
   { id: 'pengaturan', label: 'Pengaturan', icon: 'cog', mod: pengaturan },
 ];
 const ALL = [...NAV, { id: 'lainnya', label: 'Lainnya', icon: 'more', mod: lainnya, tab: true }];

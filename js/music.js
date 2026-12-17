@@ -59,6 +59,8 @@ function use(rec) {
   song = { id: rec.id, name: rec.name };
   url = URL.createObjectURL(rec.blob);
   audio.loop = true; audio.src = url; audio.volume = getVolume();
+  const pos = parseFloat(LS('wp_pos_' + rec.id)); // lanjutkan dari posisi terakhir
+  if (Number.isFinite(pos) && pos > 1) audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = Math.min(pos, (audio.duration || pos) - 1); } catch {} }, { once: true });
   tryPlay();
 }
 
@@ -106,7 +108,7 @@ export async function toggle() {
   if (!song) return;
   if (audio.paused) {
     LS('wp_music', '1');
-    audio.src = audio.src || url;
+    if (!audio.getAttribute('src') && url) audio.src = url; // jangan tulis ulang src: itu memuat ulang dari awal
     try { await audio.play(); hearts(btn); } catch { toast('Ketuk sekali lagi untuk memutar'); }
   } else { LS('wp_music', '0'); audio.pause(); }
   notify();
@@ -118,6 +120,9 @@ export async function init() {
   btn = el('button', { class: 'music-btn hidden', onclick: toggle }, '🎵');
   document.body.append(btn);
   audio.addEventListener('play', notify); audio.addEventListener('pause', notify);
+  const savePos = () => { if (song && audio.currentTime > 0) LS('wp_pos_' + song.id, String(Math.floor(audio.currentTime))); };
+  setInterval(() => { if (!audio.paused) savePos(); }, 3000);
+  audio.addEventListener('pause', savePos); addEventListener('pagehide', savePos);
   const gesture = () => {
     // Safari hanya mengizinkan suara setelah disentuh. Buka kuncinya dengan suara kosong bila lagu belum siap.
     if (!song && !unlocked) { unlocked = true; audio.loop = false; audio.src = SILENT; audio.play().catch(() => { unlocked = false; }); return; }

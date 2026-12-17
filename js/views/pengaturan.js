@@ -1,5 +1,5 @@
 import * as store from '../store.js';
-import { el, head, toast } from '../ui.js';
+import { el, head, toast, moneyInput, fmtMoney } from '../ui.js';
 import { photoToDataUrl } from '../media.js';
 import * as music from '../music.js';
 import * as theme from '../theme.js';
@@ -72,6 +72,7 @@ export function mount(root) {
   const card = el('div', { class: 'card stack' });
   for (const [key, label, type] of FIELDS) {
     const i = el('input', { type: type === 'number' ? 'text' : type, inputmode: type === 'number' ? 'numeric' : null, autocomplete: 'off', disabled: !store.state.canWrite });
+    if (type === 'number') moneyInput(i);
     i.addEventListener('change', async () => {
       const v = type === 'number' ? Number(i.value.replace(/[^\d]/g, '')) || 0 : i.value.trim();
       try { await store.saveSettings({ [key]: v }); toast('Tersimpan'); } catch { toast('Gagal menyimpan'); }
@@ -87,7 +88,7 @@ export function mount(root) {
     for (const [key, , type] of FIELDS) {
       const i = inputs[key];
       if (document.activeElement === i) continue;
-      i.value = s[key] == null ? '' : (type === 'number' && s[key] ? String(s[key]) : s[key]);
+      i.value = s[key] == null ? '' : (type === 'number' ? fmtMoney(s[key]) : s[key]);
     }
   });
   return () => { unsubSettings(); photo.unsub(); mus.unsub(); };

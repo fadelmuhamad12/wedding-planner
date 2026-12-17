@@ -68,3 +68,28 @@ test('agendaSummary', () => {
   assert.deepEqual(c.agendaSummary([]), { total: 0, done: 0, pct: 0 });
   assert.deepEqual(c.agendaSummary([{ status: 'done' }, { status: 'todo' }, { status: 'doing' }, { status: 'done' }]), { total: 4, done: 2, pct: 50 });
 });
+
+import { togetherDay, buildTimeline } from '../js/calc.js';
+test('togetherDay: hari pertama = 1, masa depan = null', () => {
+  const t = new Date(2026, 4, 10);
+  assert.equal(togetherDay('2026-05-10', t), 1);
+  assert.equal(togetherDay('2026-05-09', t), 2);
+  assert.equal(togetherDay('2025-05-10', t), 366);
+  assert.equal(togetherDay('2026-05-11', t), null);
+  assert.equal(togetherDay('', t), null);
+});
+test('buildTimeline: urut tanggal, penanda mulai, node Hari H di akhir', () => {
+  const t = new Date(2026, 4, 10);
+  const ms = [{ id: 'b', date: '2026-02-14', title: 'Lamaran' }, { id: 'a', date: '2024-03-12', title: 'Ketemu' }, { id: 'c', date: '2024-08-02', title: 'Jadian', start: true }, { id: 'd', title: 'Tanpa tanggal' }];
+  const r = buildTimeline(ms, '2027-07-10', t);
+  assert.deepEqual(r.nodes.map((n) => n.id || n.kind), ['a', 'c', 'b', 'd', 'wedding']);
+  assert.equal(r.startDate, '2024-08-02');
+  assert.equal(r.day, togetherDay('2024-08-02', t));
+  assert.equal(r.nodes.at(-1).days, 426);
+});
+test('buildTimeline: tanpa penanda mulai pakai tanggal paling awal; tanpa tanggal nikah tidak ada node Hari H', () => {
+  const r = buildTimeline([{ id: 'a', date: '2024-03-12', title: 'x' }], '', new Date(2026, 4, 10));
+  assert.equal(r.startDate, '2024-03-12');
+  assert.deepEqual(r.nodes.map((n) => n.id), ['a']);
+  assert.equal(buildTimeline([], '', new Date()).day, null);
+});

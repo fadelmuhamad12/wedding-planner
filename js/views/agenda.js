@@ -1,6 +1,6 @@
 import * as store from '../store.js';
 import { planTiming, relDay, daysUntil, agendaSummary } from '../calc.js';
-import { el, head, dialog, empty, skeleton, fmtDate } from '../ui.js';
+import { el, head, dialog, empty, skeleton, fmtDate, icon } from '../ui.js';
 
 export const TYPES = {
   keluarga: { emoji: '👨‍👩‍👧', label: 'Pertemuan keluarga' },
@@ -74,23 +74,27 @@ export function mount(root) {
     const open = expanded.has(p.id), timing = planTiming(p), [sLabel, sCls] = STATUS[p.status] || STATUS.todo;
     const emo = el('button', { class: 'emo' + (p.status === 'done' ? ' on' : ''), 'aria-label': p.status === 'done' ? 'Batalkan selesai' : 'Tandai selesai', disabled: !store.state.canWrite,
       onclick: (e) => { e.stopPropagation(); setStatus(p, p.status === 'done' ? 'todo' : 'done', emo); } }, p.status === 'done' ? '✓' : emojiOf(p));
-    const when = p.date ? `${fmtDate(p.date)}${p.time ? ' · ' + p.time : ''}` : '';
+    const d = p.date ? new Date(p.date + 'T00:00:00') : null;
+    const dateTile = d ? el('div', { class: 'dtile' }, el('b', { text: String(d.getDate()) }), el('span', { text: d.toLocaleDateString('id-ID', { month: 'short' }) })) : null;
     const dayChip = p.date && p.status !== 'done' ? el('span', { class: 'badge ' + (timing === 'overdue' ? 'b-red' : timing === 'week' ? 'b-gold' : 'b-nego'), text: relDay(daysUntil(p.date)) }) : null;
     const chip = el('button', { class: 'badge chipbtn ' + sCls, text: sLabel, disabled: !store.state.canWrite, 'aria-label': 'Ganti status',
       onclick: (e) => { e.stopPropagation(); setStatus(p, NEXT[p.status] || 'doing', emo); } });
+    const edit = el('button', { class: 'iconbtn', 'aria-label': 'Ubah agenda', title: 'Ubah / hapus', disabled: !store.state.canWrite,
+      onclick: (e) => { e.stopPropagation(); openForm(p); } }, icon('edit'));
     const body = el('div', { class: 'plan-main' },
       el('div', { class: 'plan-title' + (p.status === 'done' ? ' done' : ''), text: p.title }),
-      el('div', { class: 'plan-meta' }, when ? el('span', { class: 'muted', text: when }) : null, p.place ? el('span', { class: 'muted', text: '📍 ' + p.place }) : null),
+      el('div', { class: 'plan-meta' }, p.time ? el('span', { class: 'muted', text: '🕒 ' + p.time }) : null, p.place ? el('span', { class: 'muted', text: '📍 ' + p.place }) : null),
       el('div', { class: 'plan-meta' }, chip, dayChip));
-    const wrap = el('div', { class: 'card plan tap' + (open ? ' open' : ''), onclick: () => { open ? expanded.delete(p.id) : expanded.add(p.id); draw(); } },
-      el('div', { class: 'plan-row' }, emo, body, el('span', { class: 'caret', text: open ? '▴' : '▾', 'aria-hidden': 'true' })));
+    const wrap = el('div', { class: `card plan tap acc-${p.status === 'done' ? 'done' : timing}` + (open ? ' open' : ''), onclick: () => { open ? expanded.delete(p.id) : expanded.add(p.id); draw(); } },
+      el('div', { class: 'plan-row' }, emo, body, el('div', { class: 'plan-side' }, edit, dateTile)));
     if (open) wrap.append(details(p));
     return wrap;
   }
 
   function details(p) {
     const d = el('div', { class: 'plan-detail', onclick: (e) => e.stopPropagation() });
-    if (p.note) d.append(el('p', { class: 'muted', style: 'overflow-wrap:anywhere', text: p.note }));
+    if (p.note) d.append(el('p', { class: 'plan-note', text: p.note }));
+    else if (p.type !== 'venue') d.append(el('p', { class: 'muted', text: 'Belum ada catatan. Ketuk ikon pensil untuk menambah.' }));
     if (p.type === 'venue') {
       const checks = new Set(p.checks || []);
       d.append(el('div', { class: 'cat', style: 'margin:6px 0', text: 'Cek venue: ketuk yang sudah aman' }),
@@ -100,7 +104,6 @@ export function mount(root) {
         el('div', { class: 'hearts', role: 'group', 'aria-label': 'Nilai' }, [1, 2, 3, 4, 5].map((n) => el('button', { class: 'heart' + ((p.rating || 0) >= n ? ' on' : ''), text: (p.rating || 0) >= n ? '💖' : '🤍', 'aria-label': `${n} dari 5`, disabled: !store.state.canWrite,
           onclick: () => store.save('plans', { ...p, rating: p.rating === n ? 0 : n }) }))));
     }
-    d.append(el('div', { class: 'acts', style: 'justify-content:flex-start;margin-top:12px' }, el('button', { class: 'btn ghost sm', text: 'Ubah / hapus', disabled: !store.state.canWrite, onclick: () => openForm(p) })));
     return d;
   }
 

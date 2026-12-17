@@ -8,7 +8,7 @@ function openForm(s = {}) {
     values: { qty: 1, ...s },
     fields: [
       { key: 'name', label: 'Nama item', required: true, placeholder: 'mis. Mukena' },
-      { key: 'price', label: 'Harga satuan (Rp)', type: 'number' },
+      { key: 'price', label: 'Harga satuan (Rp)', type: 'number', money: true },
       { key: 'qty', label: 'Jumlah', type: 'number' },
       { key: 'bought', label: 'Sudah dibeli', type: 'checkbox' },
     ],
