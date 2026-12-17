@@ -88,3 +88,10 @@ export async function saveSettings(patch) {
   if (settingsBox.ready && Object.keys(settingsBox.value).length) await ref.update(patch);
   else await ref.set({ ...settingsBox.value, ...patch });
 }
+
+// Potongan lagu disimpan sebagai dokumen kecil audio/<idLagu>-<nomor> di tabel yang sama.
+export const audioStore = {
+  put: (id, i, b64) => db.doc(`audio/${id}-${i}`).set({ d: b64 }),
+  async get(id, i) { const s = await db.doc(`audio/${id}-${i}`).get(); return s.exists ? s.data().d : null; },
+  async remove(id, n) { for (let i = 0; i < n; i++) { try { await db.doc(`audio/${id}-${i}`).delete(); } catch { /* lanjut */ } } },
+};

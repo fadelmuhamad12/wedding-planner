@@ -3,6 +3,7 @@ import { rupiah, budgetUsed, remaining, isOverdue, daysUntil, planTiming, relDay
 import { el, countUp, skeleton } from '../ui.js';
 import { dueText } from './vendor.js';
 import { emojiOf } from './agenda.js';
+import * as theme from '../theme.js';
 
 export function mount(root) {
   const body = el('div', { class: 'stack' });
@@ -13,8 +14,9 @@ export function mount(root) {
   const days = el('div', { class: 'lbl' });
   const hero = el('div', { class: 'hero' }, days, big, hsub);
   const focus = el('div', { class: 'stack' });
+  const themeBtn = el('button', { class: 'themebtn', 'aria-label': 'Ganti tema terang atau gelap', onclick: () => { theme.setTheme(theme.isDark() ? 'light' : 'dark'); themeBtn.textContent = theme.isDark() ? '☀️' : '🌙'; } }, theme.isDark() ? '☀️' : '🌙');
   const av = el('img', { class: 'avatar', alt: 'Foto kita', style: 'display:none' });
-  root.append(el('div', { class: 'head' }, el('a', { class: 'row', href: '#pengaturan', style: 'justify-content:flex-start;gap:14px;text-decoration:none;color:inherit' }, av, el('div', {}, title, sub))), body);
+  root.append(el('div', { class: 'head', style: 'flex-wrap:nowrap;align-items:center' }, el('a', { class: 'row', href: '#pengaturan', style: 'justify-content:flex-start;gap:14px;text-decoration:none;color:inherit' }, av, el('div', {}, title, sub)), themeBtn), body);
   body.append(hero, el('h2', { text: 'Fokus minggu ini' }), focus, el('div', { class: 'grid2' },
     el('a', { class: 'card tap', href: '#vendor', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Vendor' }), el('div', { class: 'muted', text: 'Catat & nego' })),
     el('a', { class: 'card tap', href: '#tabungan', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Tabungan' }), el('div', { class: 'muted', text: 'Setoran bulan ini' }))));
