@@ -85,7 +85,7 @@ export function dialog({ title, fields, values = {}, onSubmit, onDelete, submitL
       else out[f.key] = i.value.trim();
       if (f.required && !out[f.key]) { err.style.display = ''; err.textContent = `${f.label} wajib diisi`; i.focus(); return; }
     }
-    try { await onSubmit(out); close(); } catch { err.style.display = ''; err.textContent = 'Gagal menyimpan. Coba lagi.'; }
+    try { await onSubmit(out); close(); } catch (e2) { err.style.display = ''; err.textContent = e2?.userMessage || 'Gagal menyimpan. Coba lagi.'; }
   });
   const ov = el('div', { class: 'ov', onclick: (e) => { if (e.target === ov) close(); } }, el('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true' }, el('h2', { text: title }), form));
   document.body.append(ov);

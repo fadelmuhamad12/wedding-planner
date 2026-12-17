@@ -51,3 +51,8 @@ export function rsvpSummary(guests = []) {
   }
   return r;
 }
+
+// Saldo tabungan: type "out" (penarikan) mengurangi; selain itu (termasuk data lama tanpa type) menambah.
+export function savingsBalance(items = []) {
+  return items.reduce((a, x) => a + (x.type === 'out' ? -num(x.amount) : num(x.amount)), 0);
+}

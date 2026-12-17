@@ -40,3 +40,10 @@ test('rsvpSummary sums count', () => {
   const g = [{count:2,rsvp:'ya'},{count:3,rsvp:'tidak'},{count:1,rsvp:'belum'},{rsvp:'ya'}];
   assert.deepEqual(c.rsvpSummary(g), {total:7, yes:3, no:3, pending:1});
 });
+
+test('savingsBalance: setoran menambah, penarikan mengurangi, data lama dianggap setoran', () => {
+  const items = [{ amount: 28000000 }, { amount: 5000000, type: 'in' }, { amount: 3000000, type: 'out', note: 'DP katering' }, { type: 'out' }];
+  assert.equal(c.savingsBalance(items), 30000000);
+  assert.equal(c.savingsBalance([]), 0);
+  assert.equal(c.savingsBalance([{ amount: 100, type: 'out' }]), -100);
+});
