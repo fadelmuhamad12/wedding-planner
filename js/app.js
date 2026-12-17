@@ -1,6 +1,7 @@
 import * as store from './store.js';
 import { el, icon, skeleton } from './ui.js';
 import * as dashboard from './views/dashboard.js';
+import * as agenda from './views/agenda.js';
 import * as vendor from './views/vendor.js';
 import * as budget from './views/budget.js';
 import * as seserahan from './views/seserahan.js';
@@ -13,9 +14,10 @@ import * as pengaturan from './views/pengaturan.js';
 
 export const NAV = [
   { id: 'dashboard', label: 'Beranda', icon: 'home', mod: dashboard, tab: true },
+  { id: 'agenda', label: 'Agenda', icon: 'calendar', mod: agenda, tab: true },
   { id: 'vendor', label: 'Vendor', icon: 'store', mod: vendor, tab: true },
   { id: 'budget', label: 'Budget', icon: 'wallet', mod: budget, tab: true },
-  { id: 'seserahan', label: 'Seserahan', icon: 'gift', mod: seserahan, tab: true },
+  { id: 'seserahan', label: 'Seserahan', icon: 'gift', mod: seserahan },
   { id: 'tabungan', label: 'Tabungan', icon: 'save', mod: tabungan },
   { id: 'checklist', label: 'Checklist', icon: 'list', mod: checklist },
   { id: 'tamu', label: 'Tamu & RSVP', icon: 'users', mod: tamu },

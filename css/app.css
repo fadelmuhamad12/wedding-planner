@@ -115,3 +115,40 @@ h1,h2,h3,.big,.money{font-variant-numeric:lining-nums}
 
 .pin{width:100%;text-align:center;font-size:2rem;letter-spacing:.5em;padding:14px 10px 14px 20px;border:1.5px solid var(--border);border-radius:18px;background:#fff;color:var(--burgundy);font-family:var(--sans)}
 .pin:focus{border-color:var(--rose);outline:none;box-shadow:0 0 0 4px var(--rose-pale)}
+
+/* agenda */
+.b-gold{background:var(--gold-soft);color:#8A5B16}
+.plan-row{display:flex;align-items:flex-start;gap:12px}
+.emo{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--rose-pale);background:var(--rose-soft);font-size:1.45rem;cursor:pointer;display:grid;place-items:center;transition:transform .25s var(--ease),background .25s}
+.emo:hover{transform:scale(1.08) rotate(-6deg)}
+.emo:active{transform:scale(.9)}
+.emo.on{background:var(--success);border-color:var(--success);color:#fff;font-weight:800;animation:pop .4s var(--ease)}
+.plan-main{flex:1;min-width:0}
+.plan-title{font-weight:700;overflow-wrap:anywhere}
+.plan-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.chipbtn{border:0;cursor:pointer;font-family:inherit}
+.caret{color:var(--muted);font-size:.8rem;padding-top:6px}
+.plan-detail{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);cursor:default;animation:rise .3s var(--ease) both}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipq{border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s var(--ease)}
+.chipq:hover{transform:translateY(-1px)}
+.chipq.on{background:var(--rose-pale);border-color:var(--rose);color:var(--burgundy);animation:pop .3s var(--ease)}
+.hearts{display:flex;gap:6px}
+.heart{border:0;background:none;font-size:1.7rem;cursor:pointer;padding:2px;transition:transform .2s var(--ease)}
+.heart:hover{transform:scale(1.25)}
+.heart.on{animation:pop .35s var(--ease)}
+.confetti{position:fixed;z-index:80;font-size:1.2rem;pointer-events:none;transition:transform .9s cubic-bezier(.1,.8,.3,1),opacity .9s;margin:-.6em 0 0 -.6em}
+
+/* dialog responsif: muat di layar kecil, landscape, dan saat keyboard iOS muncul */
+.ov{height:100vh;height:100dvh;padding:0;overscroll-behavior:contain}
+.dlg{max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-width:0}
+.fld{min-width:0}
+.fld input,.fld select,.fld textarea{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:46px}
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;line-height:1.2}
+.fld select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.fld.chk input{min-height:26px;width:26px}
+.dlg .acts{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--cream) 22%);padding:16px 0 4px;margin-top:6px}
+.dlg .acts .btn{justify-content:center}
+@media (max-width:420px){.dlg{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.dlg .acts .btn{flex:1 1 40%}.card.grid2{grid-template-columns:1fr}}
+@media (max-height:480px){.dlg{max-height:100vh;max-height:100dvh;border-radius:0}}
+@media (min-width:900px){.ov{padding:24px}.dlg{max-height:88vh;max-height:88dvh}}

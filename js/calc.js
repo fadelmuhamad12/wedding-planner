@@ -56,3 +56,23 @@ export function rsvpSummary(guests = []) {
 export function savingsBalance(items = []) {
   return items.reduce((a, x) => a + (x.type === 'out' ? -num(x.amount) : num(x.amount)), 0);
 }
+
+// Agenda: status "todo" | "doing" | "done"; tanggal opsional (YYYY-MM-DD).
+export function planTiming(p, today = new Date()) {
+  if (p.status === 'done') return 'done';
+  if (!p.date) return 'none';
+  const d = daysUntil(p.date, today);
+  return d < 0 ? 'overdue' : d <= 7 ? 'week' : 'later';
+}
+
+export function relDay(n) {
+  if (n < 0) return `terlewat ${-n} hari`;
+  if (n === 0) return 'hari ini';
+  if (n === 1) return 'besok';
+  return `${n} hari lagi`;
+}
+
+export function agendaSummary(plans = []) {
+  const total = plans.length, done = plans.filter((p) => p.status === 'done').length;
+  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+}

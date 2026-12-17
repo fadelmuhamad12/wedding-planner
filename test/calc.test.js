@@ -47,3 +47,24 @@ test('savingsBalance: setoran menambah, penarikan mengurangi, data lama dianggap
   assert.equal(c.savingsBalance([]), 0);
   assert.equal(c.savingsBalance([{ amount: 100, type: 'out' }]), -100);
 });
+
+test('planTiming: selesai, tanpa tanggal, terlewat, minggu ini, nanti', () => {
+  const t = new Date(2026, 11, 17);
+  assert.equal(c.planTiming({ status: 'done', date: '2026-12-01' }, t), 'done');
+  assert.equal(c.planTiming({ status: 'todo' }, t), 'none');
+  assert.equal(c.planTiming({ status: 'todo', date: '2026-12-16' }, t), 'overdue');
+  assert.equal(c.planTiming({ status: 'doing', date: '2026-12-17' }, t), 'week');
+  assert.equal(c.planTiming({ status: 'todo', date: '2026-12-24' }, t), 'week');
+  assert.equal(c.planTiming({ status: 'todo', date: '2026-12-25' }, t), 'later');
+  assert.equal(c.planTiming({ date: '2026-12-18' }, t), 'week');
+});
+test('relDay', () => {
+  assert.equal(c.relDay(-3), 'terlewat 3 hari');
+  assert.equal(c.relDay(0), 'hari ini');
+  assert.equal(c.relDay(1), 'besok');
+  assert.equal(c.relDay(5), '5 hari lagi');
+});
+test('agendaSummary', () => {
+  assert.deepEqual(c.agendaSummary([]), { total: 0, done: 0, pct: 0 });
+  assert.deepEqual(c.agendaSummary([{ status: 'done' }, { status: 'todo' }, { status: 'doing' }, { status: 'done' }]), { total: 4, done: 2, pct: 50 });
+});

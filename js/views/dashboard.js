@@ -1,7 +1,8 @@
 import * as store from '../store.js';
-import { rupiah, budgetUsed, remaining, isOverdue, daysUntil } from '../calc.js';
+import { rupiah, budgetUsed, remaining, isOverdue, daysUntil, planTiming, relDay } from '../calc.js';
 import { el, countUp, skeleton } from '../ui.js';
 import { dueText } from './vendor.js';
+import { emojiOf } from './agenda.js';
 
 export function mount(root) {
   const body = el('div', { class: 'stack' });
@@ -16,7 +17,7 @@ export function mount(root) {
   body.append(hero, el('h2', { text: 'Fokus minggu ini' }), focus, el('div', { class: 'grid2' },
     el('a', { class: 'card tap', href: '#vendor', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Vendor' }), el('div', { class: 'muted', text: 'Catat & nego' })),
     el('a', { class: 'card tap', href: '#tabungan', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Tabungan' }), el('div', { class: 'muted', text: 'Setoran bulan ini' }))));
-  return store.watch(['vendors', 'seserahan', 'tasks'], (d, ok) => {
+  return store.watch(['vendors', 'seserahan', 'tasks', 'plans'], (d, ok) => {
     const s = d.settings, now = new Date();
     title.textContent = s.coupleA && s.coupleB ? `${s.coupleA} & ${s.coupleB}` : 'Rencana nikah kita';
     sub.textContent = s.weddingDate ? '' : 'Isi tanggal nikah di Pengaturan';
@@ -30,6 +31,11 @@ export function mount(root) {
     hero.classList.toggle('neg', rest != null && rest < 0);
     if (!ok) return focus.replaceChildren(skeleton(2));
     const items = [];
+    const plans = d.plans.filter((p) => ['overdue', 'week'].includes(planTiming(p, now))).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
+    for (const p of plans) {
+      const n = daysUntil(p.date, now);
+      items.push(el('a', { class: 'alert' + (n < 0 ? '' : ' warn'), href: '#agenda', style: 'display:block;text-decoration:none' }, `${emojiOf(p)} ${p.title} · ${relDay(n)}${p.time ? ' · ' + p.time : ''}`));
+    }
     for (const v of d.vendors.filter((v) => isOverdue(v, now)).sort((a, b) => a.dueDate.localeCompare(b.dueDate)))
       items.push(el('div', { class: 'alert' }, `${v.name}: ${dueText(v, now)}`));
     for (const v of d.vendors.filter((v) => v.dueDate && !v.paidOff && !isOverdue(v, now) && daysUntil(v.dueDate, now) <= 7 && v.status !== 'batal'))
