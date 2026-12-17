@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as c from '../js/calc.js';
+
+test('rupiah formats', () => {
+  assert.equal(c.rupiah(45000000), 'Rp45.000.000');
+  assert.equal(c.rupiah(-1000), '-Rp1.000');
+  assert.equal(c.rupiah(undefined), 'Rp0');
+});
+test('budgetUsed counts only deal vendors plus seserahan price*qty', () => {
+  const v = [{status:'deal',price:45000000},{status:'nego',price:9000000},{status:'batal',price:5},{status:'deal'}];
+  const s = [{price:650000,qty:2}];
+  assert.equal(c.budgetUsed(v, s), 46300000);
+});
+test('remaining', () => {
+  assert.equal(c.remaining(null, 5), null);
+  assert.equal(c.remaining(0, 5), null);
+  assert.equal(c.remaining(100, 30), 70);
+  assert.equal(c.remaining(10, 30), -20);
+});
+test('monthlySaving', () => {
+  const t = new Date(2026,11,17);
+  assert.equal(c.monthlySaving(12000000, 0, '2027-06-17', t), 2000000);
+  assert.equal(c.monthlySaving(12000000, 0, '2026-01-01', t), 12000000);
+  assert.equal(c.monthlySaving(12000000, 13000000, '2027-06-17', t), 0);
+  assert.equal(c.monthlySaving(0, 0, '', t), 0);
+});
+test('isOverdue', () => {
+  const t = new Date(2026,11,17);
+  assert.equal(c.isOverdue({}, t), false);
+  assert.equal(c.isOverdue({dueDate:'2026-12-14', paidOff:true}, t), false);
+  assert.equal(c.isOverdue({dueDate:'2026-12-14'}, t), true);
+  assert.equal(c.isOverdue({dueDate:'2026-12-20'}, t), false);
+});
+test('daysUntil', () => {
+  assert.equal(c.daysUntil('2026-12-20', new Date(2026,11,17)), 3);
+  assert.equal(c.daysUntil('2026-12-14', new Date(2026,11,17)), -3);
+});
+test('rsvpSummary sums count', () => {
+  const g = [{count:2,rsvp:'ya'},{count:3,rsvp:'tidak'},{count:1,rsvp:'belum'},{rsvp:'ya'}];
+  assert.deepEqual(c.rsvpSummary(g), {total:7, yes:3, no:3, pending:1});
+});

@@ -1,0 +1,43 @@
+import * as store from '../store.js';
+import { rupiah, budgetUsed, remaining, isOverdue, daysUntil } from '../calc.js';
+import { el, countUp, skeleton } from '../ui.js';
+import { dueText } from './vendor.js';
+
+export function mount(root) {
+  const body = el('div', { class: 'stack' });
+  const title = el('h1', { text: 'Halo!' });
+  const sub = el('p', { class: 'muted', style: 'margin-top:4px' });
+  const big = el('div', { class: 'big', text: 'Rp0' });
+  const hsub = el('div', { class: 'sub' });
+  const days = el('div', { class: 'lbl' });
+  const hero = el('div', { class: 'hero' }, days, big, hsub);
+  const focus = el('div', { class: 'stack' });
+  root.append(el('div', { class: 'head' }, el('div', {}, title, sub)), body);
+  body.append(hero, el('h2', { text: 'Fokus minggu ini' }), focus, el('div', { class: 'grid2' },
+    el('a', { class: 'card tap', href: '#vendor', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Vendor' }), el('div', { class: 'muted', text: 'Catat & nego' })),
+    el('a', { class: 'card tap', href: '#tabungan', style: 'text-decoration:none;color:inherit' }, el('strong', { text: 'Tabungan' }), el('div', { class: 'muted', text: 'Setoran bulan ini' }))));
+  return store.watch(['vendors', 'seserahan', 'tasks'], (d, ok) => {
+    const s = d.settings, now = new Date();
+    title.textContent = s.coupleA && s.coupleB ? `${s.coupleA} & ${s.coupleB}` : 'Rencana nikah kita';
+    sub.textContent = s.weddingDate ? '' : 'Isi tanggal nikah di Pengaturan';
+    if (s.weddingDate) {
+      const n = daysUntil(s.weddingDate, now);
+      days.textContent = n > 0 ? `${n} hari menuju Hari H` : n === 0 ? 'Hari H adalah hari ini 🎉' : 'Hari H sudah lewat';
+    } else days.textContent = 'Sisa dana';
+    const used = budgetUsed(d.vendors, d.seserahan), rest = remaining(s.targetFund, used);
+    if (rest == null) { countUp(big, used); hsub.textContent = 'Total terpakai · atur target dana di Pengaturan'; }
+    else { countUp(big, rest); hsub.textContent = `Sisa dana · terpakai ${rupiah(used)}`; }
+    hero.classList.toggle('neg', rest != null && rest < 0);
+    if (!ok) return focus.replaceChildren(skeleton(2));
+    const items = [];
+    for (const v of d.vendors.filter((v) => isOverdue(v, now)).sort((a, b) => a.dueDate.localeCompare(b.dueDate)))
+      items.push(el('div', { class: 'alert' }, `${v.name}: ${dueText(v, now)}`));
+    for (const v of d.vendors.filter((v) => v.dueDate && !v.paidOff && !isOverdue(v, now) && daysUntil(v.dueDate, now) <= 7 && v.status !== 'batal'))
+      items.push(el('div', { class: 'alert warn' }, `${v.name}: ${dueText(v, now)}`));
+    for (const t of d.tasks.filter((t) => !t.done && t.due && daysUntil(t.due, now) <= 7).sort((a, b) => a.due.localeCompare(b.due))) {
+      const n = daysUntil(t.due, now);
+      items.push(el('div', { class: 'alert' + (n < 0 ? '' : ' warn') }, `Tugas: ${t.title} (${n < 0 ? 'terlewat' : n === 0 ? 'hari ini' : n + ' hari lagi'})`));
+    }
+    focus.replaceChildren(...(items.length ? items : [el('div', { class: 'alert ok', text: 'Aman, tidak ada yang mendesak minggu ini.' })]));
+  }, { settings: true });
+}

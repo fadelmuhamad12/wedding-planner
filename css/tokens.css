@@ -1,0 +1,14 @@
+:root{
+  --rose:#C25875; --rose-dark:#8B315D; --burgundy:#6D214F; --wine:#4A1236;
+  --rose-soft:#FBF0F3; --rose-pale:#F7E9EE; --cream:#FFFBF7;
+  --ink:#2D191E; --muted:#735D64; --border:#EEDCE3;
+  --gold:#D9A46D; --gold-soft:#F6E7D4; --success:#147A57; --danger:#BE123C;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --radius:20px; --radius-lg:28px;
+  --shadow-sm:0 4px 14px rgba(109,33,79,.06);
+  --shadow:0 12px 32px rgba(109,33,79,.09);
+  --shadow-strong:0 24px 60px rgba(109,33,79,.18);
+  --grad:linear-gradient(135deg,var(--rose-dark) 0%,var(--burgundy) 60%,var(--wine) 100%);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
